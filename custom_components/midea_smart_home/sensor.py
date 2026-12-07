@@ -165,16 +165,16 @@ class MideaSensorEntity(MideaBaseEntity, SensorEntity):
             if isinstance(device_type, str) and device_type.startswith("0x")
             else None
         )
-        self._fault_translate = bool(config.get("fault_translate")) and (
-            self._fault_dict in FAULT_CODES
-        )
-        if config.get("fault_translate") and not self._fault_translate:
+        fault_flag = bool(config.get("fault_translate"))
+        self._fault_translate = fault_flag and (self._fault_dict in FAULT_CODES)
+        if fault_flag and not self._fault_translate:
             _LOGGER.warning(
                 "fault_translate enabled but dictionary %s is unavailable; "
                 "falling back to raw error codes",
                 self._fault_dict,
             )
         if self._fault_translate:
+            # Fault options take precedence over any mapping-provided options.
             self._attr_options = fault_options(self._fault_dict)
 
     @property
