@@ -41,10 +41,13 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "custom_components" / "midea_smart_home" / "device_mapping" / "fault_codes.py"
 DICT_TYPES = ["DB", "DC"]
 CODE_RE = re.compile(r"^E[0-9A-Fa-f]+$")
-LABEL_KEYS = [
-    "error_code", "db_error_code_b", "db_error_code_l",
-    "db_error_code_r", "dc_error_code_t",
-]
+LABEL_TYPE_MAP = {
+    "error_code": ("DB", "DC"),   # shared by DB/DC entities; first write wins (DB)
+    "db_error_code_b": ("DB",),
+    "db_error_code_l": ("DB",),
+    "db_error_code_r": ("DB",),
+    "dc_error_code_t": ("DC",),
+}
 PREFIXES = ("检测到您家的", "检测到您的", "检测到")
 
 TEMPLATE = '''"""Midea washer fault code dictionary — GENERATED, DO NOT EDIT BY HAND.
@@ -90,12 +93,14 @@ def translate_fault(dict_key: str, raw) -> tuple[str, Optional[dict]]:
     hook degrades to raw passthrough in that case).
     """
     table = FAULT_CODES[dict_key]
+    if isinstance(raw, bool) or (isinstance(raw, float) and not raw.is_integer()):
+        return "unknown", {"raw": raw}
     try:
         value = int(raw)
     except (TypeError, ValueError):
         return "unknown", {"raw": raw}
     if value == 0:
-        return "none", {"raw": 0}
+        return "none", {"raw": raw}
     entry = table.get(value)
     if entry is None:
         return "unknown", {"raw": value}
@@ -160,13 +165,16 @@ def write_module(data: dict[str, list[tuple]]) -> None:
 def inject_labels(path: str, lang: str, data: dict[str, list[tuple]]) -> None:
     doc = json.loads(Path(path).read_text(encoding="utf-8"))
     sensor = doc.setdefault("entity", {}).setdefault("sensor", {})
-    for key in LABEL_KEYS:
+    for key, types in LABEL_TYPE_MAP.items():
         state = sensor.setdefault(key, {}).setdefault("state", {})
-        for entries in data.values():
-            for _dec, internal, display, msg in entries:
+        for dict_type in types:
+            for _dec, internal, display, msg in data.get(dict_type, []):
                 slug = internal.lower()
+                if slug in state:
+                    continue
                 if lang == "zh":
-                    state[slug] = "{} · {}".format(display, short_desc(msg))
+                    short = short_desc(msg)
+                    state[slug] = "{} · {}".format(display, short) if short else display
                 else:
                     state[slug] = display if display.isascii() else internal
         state["none"] = "无故障" if lang == "zh" else "No fault"
