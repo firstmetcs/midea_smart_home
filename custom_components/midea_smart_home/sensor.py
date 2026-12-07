@@ -25,6 +25,7 @@ from .const import (
 from .coordinator import MideaCoordinator
 from .entity import MideaBaseEntity, iter_midea_device_configs
 from .sensor_stats import CLOUD_STATS_SENSORS, drum_for_stats_key
+from .device_mapping.fault_codes import FAULT_CODES, fault_options, translate_fault
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -157,6 +158,25 @@ class MideaSensorEntity(MideaBaseEntity, SensorEntity):
         else:
             self._attr_state_class = None
 
+        # Fault code translation (device_mapping/fault_codes.py)
+        config = config or {}
+        self._fault_dict = config.get("fault_dict") or (
+            device_type[2:].upper()
+            if isinstance(device_type, str) and device_type.startswith("0x")
+            else None
+        )
+        self._fault_translate = bool(config.get("fault_translate")) and (
+            self._fault_dict in FAULT_CODES
+        )
+        if config.get("fault_translate") and not self._fault_translate:
+            _LOGGER.warning(
+                "fault_translate enabled but dictionary %s is unavailable; "
+                "falling back to raw error codes",
+                self._fault_dict,
+            )
+        if self._fault_translate:
+            self._attr_options = fault_options(self._fault_dict)
+
     @property
     def native_value(self) -> Optional[Any]:
         """Return the state of the sensor."""
@@ -169,7 +189,25 @@ class MideaSensorEntity(MideaBaseEntity, SensorEntity):
         if value is None or value == "":
             return None
 
+        if self._fault_translate:
+            slug, _attrs = translate_fault(self._fault_dict, value)
+            return slug
+
         return value
+
+    @property
+    def extra_state_attributes(self) -> Optional[dict]:
+        """Expose the raw value and dictionary metadata for fault sensors."""
+        if not self._fault_translate or not self.available:
+            return None
+
+        data = self.coordinator.data or {}
+        value = data.get(self._sensor_id)
+        if value is None or value == "":
+            return None
+
+        _slug, attrs = translate_fault(self._fault_dict, value)
+        return attrs
 
 
 class MideaLanIPEntity(MideaBaseEntity, SensorEntity):
