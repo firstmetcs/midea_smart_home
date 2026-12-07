@@ -195,7 +195,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -416,7 +417,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -634,7 +636,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -838,7 +841,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -1056,7 +1060,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -1293,7 +1298,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -1546,7 +1552,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -1726,7 +1733,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -1937,7 +1945,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -2138,7 +2147,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -2340,7 +2350,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,
@@ -2530,7 +2541,8 @@ DEVICE_MAPPING = {
                     "device_class": SensorDeviceClass.ENUM
                 },
                 "error_code": {
-                    "device_class": SensorDeviceClass.ENUM
+                    "device_class": SensorDeviceClass.ENUM,
+                    "fault_translate": True
                 },
                 "wash_time_value": {
                     "device_class": SensorDeviceClass.DURATION,

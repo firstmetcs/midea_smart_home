@@ -246,6 +246,8 @@ DEVICE_MAPPING = {
             Platform.SENSOR: {
                 "db_error_code": {
                     "device_class": SensorDeviceClass.ENUM,
+                    "fault_dict": "DB",
+                    "fault_translate": True,
                     "translation_key": "db_error_code_b"
                 },
                 "db_remain_time": {
@@ -264,6 +266,8 @@ DEVICE_MAPPING = {
                 },
                 "dc_error_code": {
                     "device_class": SensorDeviceClass.ENUM,
+                    "fault_dict": "DC",
+                    "fault_translate": True,
                     "translation_key": "dc_error_code_t"
                 },
                 "dc_remain_time": {
@@ -534,6 +538,8 @@ DEVICE_MAPPING = {
             Platform.SENSOR: {
                 "db_error_code": {
                     "device_class": SensorDeviceClass.ENUM,
+                    "fault_dict": "DB",
+                    "fault_translate": True,
                     "translation_key": "db_error_code_b"
                 },
                 "db_remain_time": {
@@ -552,6 +558,8 @@ DEVICE_MAPPING = {
                 },
                 "dc_error_code": {
                     "device_class": SensorDeviceClass.ENUM,
+                    "fault_dict": "DC",
+                    "fault_translate": True,
                     "translation_key": "dc_error_code_t"
                 },
                 "dc_remain_time": {
@@ -756,6 +764,8 @@ DEVICE_MAPPING = {
             Platform.SENSOR: {
                 "db_error_code": {
                     "device_class": SensorDeviceClass.ENUM,
+                    "fault_dict": "DB",
+                    "fault_translate": True,
                     "translation_key": "db_error_code_b"
                 },
                 "db_remain_time": {
@@ -774,6 +784,8 @@ DEVICE_MAPPING = {
                 },
                 "dc_error_code": {
                     "device_class": SensorDeviceClass.ENUM,
+                    "fault_dict": "DC",
+                    "fault_translate": True,
                     "translation_key": "dc_error_code_t"
                 },
                 "dc_remain_time": {
