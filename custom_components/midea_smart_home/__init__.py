@@ -494,6 +494,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if stats_coordinator is not None:
                 hass.async_create_task(stats_coordinator.async_refresh())
 
+    # Washer fault dictionary (shared, cached under .storage): load before the
+    # platforms so error_code sensors can translate on their first update.
+    from .fault import async_get_fault_dictionary
+    await async_get_fault_dictionary(hass)
+
     try:
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except (ValueError, KeyError, OSError) as e:

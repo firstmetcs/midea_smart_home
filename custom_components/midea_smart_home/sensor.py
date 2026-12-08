@@ -24,6 +24,7 @@ from .const import (
 )
 from .coordinator import MideaCoordinator
 from .entity import MideaBaseEntity, iter_midea_device_configs
+from .fault import FaultDictionary, infer_fault_dict
 from .sensor_stats import CLOUD_STATS_SENSORS, drum_for_stats_key
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,6 +35,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     entities = []
+    fault_dictionary = hass.data.get(DOMAIN, {}).get("fault_dictionary")
 
     for coordinator, device_id, device_type, sn, sn8, device_name, model, device_mapping in iter_midea_device_configs(hass, entry):
         entities_config = device_mapping.get("entities", {})
@@ -51,7 +53,8 @@ async def async_setup_entry(
                     MideaSensorEntity(
                         coordinator, device_id, device_type, sn, sn8, device_name,
                         sensor_id, name, device_class, unit, state_class, model,
-                        suggested_display_precision, options, config
+                        suggested_display_precision, options, config,
+                        fault_dictionary
                     )
                 )
 
@@ -119,6 +122,7 @@ class MideaSensorEntity(MideaBaseEntity, SensorEntity):
         suggested_display_precision: Optional[int] = None,
         options: Optional[list] = None,
         config: dict = None,
+        fault_dictionary: Optional[FaultDictionary] = None,
     ):
         super().__init__(
             coordinator, device_id, device_type, sn, sn8, device_name, sensor_id, model,
@@ -157,6 +161,26 @@ class MideaSensorEntity(MideaBaseEntity, SensorEntity):
         else:
             self._attr_state_class = None
 
+        # Fault code translation (fault.py): the dictionary family is inferred
+        # from the translation_key drum prefix (db_*/dc_* on dual-drum 0xD9
+        # mappings) or the device type.
+        self._fault_key = infer_fault_dict(self._attr_translation_key, device_type)
+        self._fault_dictionary = fault_dictionary
+        self._fault_translate = (
+            self._fault_key is not None
+            and fault_dictionary is not None
+            and fault_dictionary.has(self._fault_key)
+        )
+        if self._fault_translate:
+            # Translated states are free-form text, not enum slugs.
+            self._attr_device_class = None
+            self._attr_state_class = None
+            self._attr_options = None
+
+    def _fault_language_is_zh(self) -> bool:
+        language = self.hass.config.language if self.hass else ""
+        return language.startswith("zh")
+
     @property
     def native_value(self) -> Optional[Any]:
         """Return the state of the sensor."""
@@ -169,7 +193,29 @@ class MideaSensorEntity(MideaBaseEntity, SensorEntity):
         if value is None or value == "":
             return None
 
+        if self._fault_translate:
+            state, _attrs = self._fault_dictionary.translate(
+                self._fault_key, value, zh=self._fault_language_is_zh()
+            )
+            return state
+
         return value
+
+    @property
+    def extra_state_attributes(self) -> Optional[dict]:
+        """Expose the raw value and dictionary metadata for fault sensors."""
+        if not self._fault_translate or not self.available:
+            return None
+
+        data = self.coordinator.data or {}
+        value = data.get(self._sensor_id)
+        if value is None or value == "":
+            return None
+
+        _state, attrs = self._fault_dictionary.translate(
+            self._fault_key, value, zh=self._fault_language_is_zh()
+        )
+        return attrs
 
 
 class MideaLanIPEntity(MideaBaseEntity, SensorEntity):
